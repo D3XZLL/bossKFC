@@ -27,7 +27,7 @@
                 <h2>Boss KFC menüü</h2>
                 <p>Otsi tooteid, filtreeri kategooria järgi ja leia oma lemmik.</p>
             </div>
-            <img src="https://via.placeholder.com/400x320/1a1a2e/ff4500?text=Boss+KFC+Menu" alt="Burger" class="hero-image">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=80" alt="Burger" class="hero-image">
         </section>
 
         <section class="section">

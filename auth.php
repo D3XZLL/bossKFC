@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 
 $dbFile = __DIR__ . '/data/kfc.sqlite';
 $db = new PDO('sqlite:' . $dbFile);

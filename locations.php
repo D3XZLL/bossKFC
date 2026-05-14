@@ -27,7 +27,7 @@
                 <h2>Boss KFC asukohad</h2>
                 <p>Leia meie parimad KFC restoranid Tallinnas, Tartus ja Pärnus.</p>
             </div>
-            <img src="https://via.placeholder.com/400x320/1a1a2e/ff4500?text=Boss+KFC+Locations" alt="Restoran" class="hero-image">
+            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561018?auto=format&fit=crop&w=500&q=80" alt="Restoran" class="hero-image">
         </section>
 
         <section class="section card-list">

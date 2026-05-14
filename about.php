@@ -27,7 +27,7 @@
                 <h2>Boss KFC – Meie Lugu</h2>
                 <p>Aastaid kestev traditsioon maitsete maailmas. Boss KFC toob Eestisse parima KFC kogemuse.</p>
             </div>
-            <img src="https://via.placeholder.com/400x320/1a1a2e/ff4500?text=Boss+KFC+Story" alt="Boss KFC" class="hero-image">
+            
         </section>
 
         <section class="section">

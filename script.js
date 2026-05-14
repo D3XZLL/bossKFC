@@ -5,6 +5,25 @@ const menuList = document.getElementById('menuList');
 const loadingStatus = document.getElementById('loadingStatus');
 let menuItems = [];
 
+const staticData = {
+    locations: [
+        { name: 'Boss KFC Tallinna Keskus', address: 'Viru 10, Tallinn', hours: '10:00-22:00', rating: 4.5 },
+        { name: 'Boss KFC Tartu', address: 'Ruutli 5, Tartu', hours: '09:30-21:30', rating: 4.3 },
+        { name: 'Boss KFC Parnu', address: 'Ruutli 15, Parnu', hours: '10:00-22:00', rating: 4.4 }
+    ],
+    menu: [
+        { title: 'Klassikaline KFC kanaburger', description: 'Krobedalt praetud kanaliha, sai, salat ja kaste.', category: 'Burgerid', price: 5.50, rating: 4.6 },
+        { title: 'KFC krobedad kanatiivad', description: 'Vurtsikad tiivad koos kuuslaugukastmega.', category: 'Eelroad', price: 6.90, rating: 4.7 },
+        { title: 'KFC kartulikropsud', description: 'Soojad maitsestatud kartulikropsud.', category: 'Korvased', price: 2.50, rating: 4.2 },
+        { title: 'KFC BBQ kanaroog', description: 'Soe ja marinaadis kanaroog.', category: 'Pohiroog', price: 8.90, rating: 4.5 },
+        { title: 'KFC kolmekordne burger', description: 'Rikkalik triple burger krobeda kanaga.', category: 'Burgerid', price: 7.20, rating: 4.3 },
+        { title: 'KFC Caesari salat', description: 'Varske salat kana ja Caesari kastmega.', category: 'Salatid', price: 5.80, rating: 4.4 },
+        { title: 'KFC magus jaatis', description: 'Vaniljejaatis sokolaadiga.', category: 'Magustoidud', price: 2.90, rating: 4.1 }
+    ]
+};
+
+staticData.categories = [...new Set(staticData.menu.map(item => item.category))].sort();
+
 function escapeHtml(value) {
     return String(value)
         .replace(/&/g, '&amp;')
@@ -74,6 +93,18 @@ function populateCategories(categories) {
         categories.map(category => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
 }
 
+function useData(data) {
+    menuItems = data.menu || [];
+
+    renderLocations(data.locations || []);
+    populateCategories(data.categories || []);
+    renderMenu(menuItems);
+
+    if (loadingStatus) {
+        loadingStatus.textContent = '';
+    }
+}
+
 function updateMenu() {
     if (!menuList || !searchInput || !categoryFilter) {
         return;
@@ -120,18 +151,10 @@ async function loadData() {
         }
 
         const data = await response.json();
-        menuItems = data.menu || [];
-
-        renderLocations(data.locations || []);
-        populateCategories(data.categories || []);
-        renderMenu(menuItems);
-
-        if (loadingStatus) {
-            loadingStatus.textContent = '';
-        }
+        useData(data);
     } catch (error) {
         console.error(error);
-        showError('Andmete laadimine ebaõnnestus. Kontrolli serverit või API failinime.');
+        useData(staticData);
     }
 }
 
