@@ -5,6 +5,17 @@ const menuList = document.getElementById('menuList');
 const loadingStatus = document.getElementById('loadingStatus');
 let menuItems = [];
 
+const menuPhotos = {
+    burgerid: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80',
+    eelroad: 'https://images.unsplash.com/photo-1562967916-eb82221dfb36?auto=format&fit=crop&w=900&q=80',
+    korvased: 'https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=900&q=80',
+    pohiroog: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=900&q=80',
+    salatid: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?auto=format&fit=crop&w=900&q=80',
+    magustoidud: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80'
+};
+
+const defaultMenuPhoto = 'https://images.unsplash.com/photo-1513639776629-7b61b0ac49cb?auto=format&fit=crop&w=900&q=80';
+
 const staticData = {
     locations: [
         { name: 'Boss KFC Tallinna Keskus', address: 'Viru 10, Tallinn', hours: '10:00-22:00', rating: 4.5 },
@@ -46,7 +57,7 @@ function createLocationCard(location) {
 
 function createMenuCard(item) {
     return `
-        <article class="card menu-item">
+        <article class="card menu-item" tabindex="0" role="button" aria-label="Vaata pilti: ${escapeHtml(item.title)}" data-title="${escapeHtml(item.title)}" data-description="${escapeHtml(item.description)}" data-image="${escapeHtml(item.image)}">
             <h3>${escapeHtml(item.title)}</h3>
             <p class="category-label">${escapeHtml(item.category)}</p>
             <p>${escapeHtml(item.description)}</p>
@@ -69,6 +80,12 @@ function renderLocations(locations) {
     }
 
     locationsList.innerHTML = locations.map(createLocationCard).join('');
+    revealCards(locationsList);
+}
+
+function getMenuPhoto(item) {
+    const key = String(item.category || '').toLowerCase();
+    return item.image || menuPhotos[key] || defaultMenuPhoto;
 }
 
 function renderMenu(items) {
@@ -81,7 +98,23 @@ function renderMenu(items) {
         return;
     }
 
-    menuList.innerHTML = items.map(createMenuCard).join('');
+    menuList.innerHTML = items
+        .map(item => createMenuCard({ ...item, image: getMenuPhoto(item) }))
+        .join('');
+    revealCards(menuList);
+}
+
+function revealCards(container) {
+    const cards = container.querySelectorAll('.card');
+
+    cards.forEach((card, index) => {
+        card.classList.add('reveal-on-scroll');
+        card.style.transitionDelay = `${Math.min(index * 70, 280)}ms`;
+    });
+
+    requestAnimationFrame(() => {
+        cards.forEach(card => card.classList.add('is-visible'));
+    });
 }
 
 function populateCategories(categories) {
@@ -94,7 +127,7 @@ function populateCategories(categories) {
 }
 
 function useData(data) {
-    menuItems = data.menu || [];
+    menuItems = (data.menu || []).map(item => ({ ...item, image: getMenuPhoto(item) }));
 
     renderLocations(data.locations || []);
     populateCategories(data.categories || []);
@@ -103,6 +136,54 @@ function useData(data) {
     if (loadingStatus) {
         loadingStatus.textContent = '';
     }
+}
+
+function openFoodPhoto(card) {
+    const modal = document.getElementById('foodPhotoModal');
+    const modalImage = document.getElementById('foodPhotoImage');
+    const modalTitle = document.getElementById('foodPhotoTitle');
+    const modalDescription = document.getElementById('foodPhotoDescription');
+
+    if (!modal || !modalImage || !modalTitle || !modalDescription) {
+        return;
+    }
+
+    modalImage.src = card.dataset.image;
+    modalImage.alt = card.dataset.title;
+    modalTitle.textContent = card.dataset.title;
+    modalDescription.textContent = card.dataset.description;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeFoodPhoto() {
+    const modal = document.getElementById('foodPhotoModal');
+
+    if (!modal) {
+        return;
+    }
+
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+}
+
+function createFoodPhotoModal() {
+    if (document.getElementById('foodPhotoModal')) {
+        return;
+    }
+
+    document.body.insertAdjacentHTML('beforeend', `
+        <div class="food-photo-modal" id="foodPhotoModal" aria-hidden="true">
+            <div class="food-photo-dialog" role="dialog" aria-modal="true" aria-labelledby="foodPhotoTitle">
+                <button class="food-photo-close" type="button" aria-label="Sulge pilt">&times;</button>
+                <img id="foodPhotoImage" src="" alt="">
+                <div class="food-photo-content">
+                    <h2 id="foodPhotoTitle"></h2>
+                    <p id="foodPhotoDescription"></p>
+                </div>
+            </div>
+        </div>
+    `);
 }
 
 function updateMenu() {
@@ -163,4 +244,45 @@ if (searchInput && categoryFilter) {
     categoryFilter.addEventListener('change', updateMenu);
 }
 
+document.addEventListener('click', event => {
+    const target = event.target.closest('a, button, .card');
+
+    if (!target) {
+        return;
+    }
+
+    target.classList.remove('click-pop');
+    void target.offsetWidth;
+    target.classList.add('click-pop');
+});
+
+document.addEventListener('click', event => {
+    const closeButton = event.target.closest('.food-photo-close');
+    const modalBackdrop = event.target.id === 'foodPhotoModal';
+    const menuCard = event.target.closest('.menu-item');
+
+    if (closeButton || modalBackdrop) {
+        closeFoodPhoto();
+        return;
+    }
+
+    if (menuCard) {
+        openFoodPhoto(menuCard);
+    }
+});
+
+document.addEventListener('keydown', event => {
+    const menuCard = event.target.closest?.('.menu-item');
+
+    if (event.key === 'Escape') {
+        closeFoodPhoto();
+    }
+
+    if (menuCard && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        openFoodPhoto(menuCard);
+    }
+});
+
+createFoodPhotoModal();
 loadData();

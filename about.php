@@ -9,7 +9,7 @@
 <body>
     <header class="site-header">
         <div class="container">
-            <h1>Boss KFC</h1>
+            <h1><a class="brand-link" href="index.php" aria-label="Boss KFC avaleht">Boss KFC</a></h1>
             <p>Suurepärane KFC kogemus Eestis.</p>
             <nav>
                 <a href="index.php">Avaleht</a>

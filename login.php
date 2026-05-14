@@ -142,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <header class="site-header">
         <div class="container">
-            <h1>Boss KFC</h1>
+            <h1><a class="brand-link" href="index.php" aria-label="Boss KFC avaleht">Boss KFC</a></h1>
             <nav>
                 <a href="index.php">Avaleht</a>
                 <a href="locations.php">Asukohad</a>
